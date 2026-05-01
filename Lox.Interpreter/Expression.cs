@@ -3,9 +3,9 @@ using System.Text;
 
 namespace Lox.Interpreters
 {
-    public record AstPrinter : Expression.IVisitor<string>
+    public record AstPrinter : Expr.IVisitor<string>
     {
-        private string Parenthesize(string name, params Expression[] expressions)
+        private string Parenthesize(string name, params Expr[] expressions)
         {
             StringBuilder builder = new();
             builder.Append('(').Append(name);
@@ -19,7 +19,7 @@ namespace Lox.Interpreters
             return builder.ToString();
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public string Print(Expression expr)
+        public string Print(Expr expr)
         {
             return expr.Accept(this);
         }
@@ -49,7 +49,7 @@ namespace Lox.Interpreters
             return Parenthesize(unary.Operator.Lexeme, unary.Expression);
         }
     }
-    public abstract record Expression()
+    public abstract record Expr()
     {
         public interface IVisitor<T>
         {
@@ -60,7 +60,7 @@ namespace Lox.Interpreters
         }
         public abstract T Accept<T>(IVisitor<T> visitor);
     }
-    public record Literal(object Value) : Expression()
+    public record Literal(object? Value) : Expr()
     {
         public override T Accept<T>(IVisitor<T> visitor)
         {
@@ -68,14 +68,14 @@ namespace Lox.Interpreters
         }
     }
 
-    public record Unary(Token Operator, Expression Expression) : Expression()
+    public record Unary(Token Operator, Expr Expression) : Expr()
     {
         public override T Accept<T>(IVisitor<T> visitor)
         {
             return visitor.VisitUnary(this);
         }
     }
-    public record Binary(Expression Left, Token Operator, Expression Right) : Expression()
+    public record Binary(Expr Left, Token Operator, Expr Right) : Expr()
     {
         public override T Accept<T>(IVisitor<T> visitor)
         {
@@ -84,7 +84,7 @@ namespace Lox.Interpreters
         }
     }
 
-    public record Grouping(Expression Expression) : Expression()
+    public record Grouping(Expr Expression) : Expr()
     {
         public override T Accept<T>(IVisitor<T> visitor)
         {

@@ -26,19 +26,6 @@ namespace Lox.Interpreters
                 RunPrompt();
             }
 
-            var expression = new Binary(
-                new Unary(
-                    new Token(TokenType.Minus, "-", null, 1),
-                    new Literal(123)
-                    ),
-
-                new Token(TokenType.Star, "*", null, 1),
-
-                new Grouping(
-                    new Literal(45.67))
-                    );
-
-            Console.WriteLine(new AstPrinter().Print(expression));
         }
 
         static void RunFile(string filePath)
@@ -63,18 +50,17 @@ namespace Lox.Interpreters
             Scanner scanner = new(code, new());
             scanner.Scan();
             var tokens = scanner.tokens;
-            foreach (var token in tokens)
-            {
-                Console.WriteLine(token.Lexeme);
-                s_isHadError = false;
-            }
+            Parser parser = new Parser(tokens);
+            var expression = parser.Parse();
+            if (s_isHadError) return;
+            Console.WriteLine(new AstPrinter().Print(expression));
         }
 
         public static void Error(int line, string msg)
         {
             Report(line, string.Empty, msg);
         }
-        static void Report(int line, string where, string msg)
+        public static void Report(int line, string where, string msg)
         {
             Console.WriteLine($"[line {line}] Error {where}: {msg}");
             s_isHadError = true;
